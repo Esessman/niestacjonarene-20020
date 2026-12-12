@@ -17,11 +17,11 @@ st.markdown(
             color: #e6edf3;
         }
         .saab-banner {
-            background: #486a8e;
+            background: #141e28;
             border-left: 5px solid #7dd3fc;
-            border-top: 1px solid #243447;
-            border-right: 1px solid #243447;
-            border-bottom: 1px solid #243447;
+            border-top: 1px solid #5a7eab;
+            border-right: 1px solid #5a7eab;
+            border-bottom: 1px solid #5a7eab;
             border-radius: 8px;
             padding: 16px 20px;
             margin-bottom: 18px;
@@ -67,7 +67,7 @@ st.markdown(
 st.markdown(
     """
     <div class="saab-banner">
-        <div class="saab-tag">SAAB 9-5 • B205 / B235 • ~100 CZĘŚCI W PAMIĘCI</div>
+        <div class="saab-tag">SAAB 9-5 • B205 / B235 • STAN I WYKRES ILOŚCI</div>
         <h1 style="margin:0; font-size:1.75rem; color:#f0f6fc;">Magazyn części — Saab 9-5</h1>
         <p class="saab-sub">Etap 1/3: dane wyłącznie w pamięci sesji (<code>st.session_state</code>), bez zapisu na dysk.</p>
     </div>
@@ -130,6 +130,17 @@ if zatwierdz:
         st.rerun()
     except ValueError as exc:
         st.error(str(exc))
+
+# Wykres ilości części na magazynie
+st.subheader("Wykres ilości części na magazynie (szt.)")
+dane_wykresu = df_aktualny.set_index("nazwa")[["liczba"]]
+st.bar_chart(
+    dane_wykresu,
+    y="liczba",
+    color="#7dd3fc",
+    height=340,
+    use_container_width=True,
+)
 
 # Tabela wyceny i podsumowania
 tabela_wyceny = df_aktualny.assign(
