@@ -1,44 +1,174 @@
+import pandas as pd
 import streamlit as st
 from magazyn import generuj_towary, przyjecie, wydanie
 
-st.set_page_config(page_title="Magazyn – Etap 1", layout="centered")
+st.set_page_config(
+    page_title="Saab 9-5 Parts Bay – Magazyn",
+    page_icon="🔧",
+    layout="wide",
+)
 
-st.title("Stan magazynowy (pamięć sesji)")
-st.caption("Etap 1/3: dane przechowywane wyłącznie w pamięci RAM sesji (bez zapisu na dysk).")
+# Styl inspirowany kokpitem i podświetleniem Saab Night Panel
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background: linear-gradient(180deg, #0b1015 0%, #121a22 100%);
+            color: #e6edf3;
+        }
+        .saab-banner {
+            background: #141e28;
+            border-left: 5px solid #38bdf8;
+            border-top: 1px solid #243447;
+            border-right: 1px solid #243447;
+            border-bottom: 1px solid #243447;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+        }
+        .saab-tag {
+            display: inline-block;
+            background: #1e2d3d;
+            color: #4ade80;
+            font-family: monospace;
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+        .saab-sub {
+            color: #9fb3c8;
+            font-size: 0.95rem;
+            margin: 4px 0 0 0;
+        }
+        div[data-testid="stForm"] {
+            background: #131c26;
+            border: 1px solid #26384d;
+            border-radius: 10px;
+            padding: 18px;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
-# Generowanie danych tylko raz dla danej sesji przeglądarki
+st.markdown(
+    """
+    <div class="saab-banner">
+        <div class="saab-tag">SAAB 9-5 • B205 / B235 • NIGHT PANEL STOCK</div>
+        <h1 style="margin:0; font-size:1.75rem; color:#f0f6fc;">Magazyn części — Saab 9-5</h1>
+        <p class="saab-sub">Etap 1/3: dane wyłącznie w pamięci sesji (<code>st.session_state</code>), bez zapisu na dysk.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 if "towary" not in st.session_state:
     st.session_state["towary"] = generuj_towary(seed=42)
 
 df_aktualny = st.session_state["towary"]
 dostepne_nazwy = df_aktualny["nazwa"].tolist()
 
-with st.form("formularz_ruchu_magazynowego"):
-    tryb_wpisu = st.radio(
-        "Źródło nazwy towaru",
-        options=["Wybierz z listy", "Wpisz nowy towar"],
-        horizontal=True,
-    )
+with st.form("formularz_czesci_saab_95"):
+    col1, col2, col3 = st.columns([2, 1, 1])
 
-    if tryb_wpisu == "Wybierz z listy" and dostepne_nazwy:
-        towar = st.selectbox("Towar", options=dostepne_nazwy)
-    else:
-        towar = st.text_input("Towar", placeholder="np. Folia bąbelkowa 100m")
+    with col1:
+        tryb_wpisu = st.radio(
+            "Źródło części",
+            options=["Wybierz z listy", "Wpisz nową część"],
+            horizontal=True,
+        )
+        if tryb_wpisu == "Wybierz z listy" and dostepne_nazwy:
+            towar = st.selectbox("Towar (część Saab 9-5)", options=dostepne_nazwy)
+            domyslna_cena = float(
+                df_aktualny.loc[df_aktualny["nazwa"] == towar, "cena"].iloc[0]
+            )
+        else:
+            towar = st.text_input("Towar (część Saab 9-5)", placeholder="np. Przepływomierz powietrza MAF")
+            domyslna_cena = 150.00
 
-    ilosc = st.number_input("Ilość", min_value=1, step=1, value=1)
-    operacja = st.selectbox("Operacja", options=["Przyjęcie", "Wydanie"])
+    with col2:
+        ilosc = st.number_input("Ilość", min_value=1, step=1, value=1)
+        operacja = st.selectbox("Operacja", options=["Przyjęcie", "Wydanie"])
+
+    with col3:
+        aktualizuj_cene = st.checkbox("Ustaw / zaktualizuj cenę (PLN)", value=False)
+        cena_wejsciowa = st.number_input(
+            "Cena jednostkowa (PLN)",
+            min_value=0.0,
+            step=5.0,
+            value=domyslna_cena,
+            format="%.2f",
+        )
 
     zatwierdz = st.form_submit_button("Zatwierdź operację")
 
 if zatwierdz:
     try:
         if operacja == "Przyjęcie":
-            st.session_state["towary"] = przyjecie(df_aktualny, towar, int(ilosc))
+            nowa_cena = float(cena_wejsciowa) if aktualizuj_cene or towar.strip() not in dostepne_nazwy else None
+            st.session_state["towary"] = przyjecie(
+                df_aktualny,
+                towar,
+                int(ilosc),
+                cena=nowa_cena,
+            )
         else:
             st.session_state["towary"] = wydanie(df_aktualny, towar, int(ilosc))
         st.rerun()
     except ValueError as exc:
         st.error(str(exc))
 
-st.subheader("Aktualny stan magazynu")
-st.dataframe(st.session_state["towary"], use_container_width=True, hide_index=True)
+# Tabela wyceny i podsumowania
+tabela_wyceny = df_aktualny.assign(
+    wartosc_pozycji=(df_aktualny["liczba"] * df_aktualny["cena"]).round(2)
+)
+
+laczna_wartosc = float(tabela_wyceny["wartosc_pozycji"].sum())
+laczna_sztuk = int(tabela_wyceny["liczba"].sum())
+pozycji_zero = int((tabela_wyceny["liczba"] == 0).sum())
+
+m1, m2, m3 = st.columns(3)
+m1.metric("Łączna liczba sztuk", laczna_sztuk)
+m2.metric("Wartość magazynu", f"{laczna_wartosc:.2f} PLN")
+m3.metric("Pozycje o stanie 0", pozycji_zero)
+
+st.subheader("Tabela stanów i cen — Saab 9-5")
+st.dataframe(
+    tabela_wyceny,
+    use_container_width=True,
+    hide_index=True,
+    column_config={
+        "nazwa": "Część Saab 9-5",
+        "liczba": st.column_config.NumberColumn("Liczba (szt.)", format="%d"),
+        "cena": st.column_config.NumberColumn("Cena (PLN)", format="%.2f"),
+        "wartosc_pozycji": st.column_config.NumberColumn("Wartość (PLN)", format="%.2f"),
+    },
+)
+
+st.subheader("Tabela podsumowania wg dostępności")
+podsumowanie_df = pd.DataFrame(
+    [
+        {
+            "Status dostępności": "Dostępne w magazynie (liczba > 0)",
+            "Liczba pozycji": int((df_aktualny["liczba"] > 0).sum()),
+            "Suma sztuk": int(df_aktualny.loc[df_aktualny["liczba"] > 0, "liczba"].sum()),
+            "Wartość (PLN)": round(
+                float(
+                    (
+                        df_aktualny.loc[df_aktualny["liczba"] > 0, "liczba"]
+                        * df_aktualny.loc[df_aktualny["liczba"] > 0, "cena"]
+                    ).sum()
+                ),
+                2,
+            ),
+        },
+        {
+            "Status dostępności": "Brak na stanie (liczba = 0)",
+            "Liczba pozycji": pozycji_zero,
+            "Suma sztuk": 0,
+            "Wartość (PLN)": 0.0,
+        },
+    ]
+)
+st.dataframe(podsumowanie_df, use_container_width=True, hide_index=True)
