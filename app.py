@@ -8,7 +8,7 @@ st.set_page_config(
     layout="wide",
 )
 
-# Styl inspirowany kokpitem i podświetleniem Saab Night Panel
+# Styl inspirowany kokpitem i podświetleniem Saab Night Panel (jasnoniebieski akcent)
 st.markdown(
     """
     <style>
@@ -18,7 +18,7 @@ st.markdown(
         }
         .saab-banner {
             background: #141e28;
-            border-left: 5px solid #38bdf8;
+            border-left: 5px solid #7dd3fc;
             border-top: 1px solid #243447;
             border-right: 1px solid #243447;
             border-bottom: 1px solid #243447;
@@ -28,8 +28,9 @@ st.markdown(
         }
         .saab-tag {
             display: inline-block;
-            background: #1e2d3d;
-            color: #4ade80;
+            background: #1a2f3d;
+            color: #7dd3fc;
+            border: 1px solid #38bdf8;
             font-family: monospace;
             font-size: 0.8rem;
             padding: 3px 8px;
@@ -37,7 +38,7 @@ st.markdown(
             margin-bottom: 6px;
         }
         .saab-sub {
-            color: #9fb3c8;
+            color: #bae6fd;
             font-size: 0.95rem;
             margin: 4px 0 0 0;
         }
@@ -46,6 +47,17 @@ st.markdown(
             border: 1px solid #26384d;
             border-radius: 10px;
             padding: 18px;
+        }
+        div[data-testid="stForm"] button[kind="primaryFormSubmit"],
+        div[data-testid="stForm"] button[data-testid="stBaseButton-formSubmit"] {
+            background-color: #7dd3fc;
+            color: #091118;
+            border: none;
+            font-weight: 600;
+        }
+        div[data-testid="stForm"] button[data-testid="stBaseButton-formSubmit"]:hover {
+            background-color: #bae6fd;
+            color: #091118;
         }
     </style>
     """,
