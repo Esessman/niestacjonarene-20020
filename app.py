@@ -17,7 +17,7 @@ st.markdown(
             color: #e6edf3;
         }
         .saab-banner {
-            background: #141e28;
+            background: #486a8e;
             border-left: 5px solid #7dd3fc;
             border-top: 1px solid #243447;
             border-right: 1px solid #243447;
@@ -30,7 +30,7 @@ st.markdown(
             display: inline-block;
             background: #1a2f3d;
             color: #7dd3fc;
-            border: 1px solid #38bdf8;
+            border: 1px solid #7dd3fc;
             font-family: monospace;
             font-size: 0.8rem;
             padding: 3px 8px;
@@ -67,7 +67,7 @@ st.markdown(
 st.markdown(
     """
     <div class="saab-banner">
-        <div class="saab-tag">SAAB 9-5 • B205 / B235 • NIGHT PANEL STOCK</div>
+        <div class="saab-tag">SAAB 9-5 • B205 / B235 • ~100 CZĘŚCI W PAMIĘCI</div>
         <h1 style="margin:0; font-size:1.75rem; color:#f0f6fc;">Magazyn części — Saab 9-5</h1>
         <p class="saab-sub">Etap 1/3: dane wyłącznie w pamięci sesji (<code>st.session_state</code>), bez zapisu na dysk.</p>
     </div>
@@ -96,7 +96,7 @@ with st.form("formularz_czesci_saab_95"):
                 df_aktualny.loc[df_aktualny["nazwa"] == towar, "cena"].iloc[0]
             )
         else:
-            towar = st.text_input("Towar (część Saab 9-5)", placeholder="np. Przepływomierz powietrza MAF")
+            towar = st.text_input("Towar (część Saab 9-5)", placeholder="np. Czujnik położenia przepustnicy TPS")
             domyslna_cena = 150.00
 
     with col2:
